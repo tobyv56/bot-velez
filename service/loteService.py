@@ -1,5 +1,7 @@
 from datetime import date
 
+from exceptions import ValidationError,NotFoundError,ConflictError
+
 class LoteService:
 
     def __init__(self,producto_repository,lote_repository,uow):
@@ -9,41 +11,40 @@ class LoteService:
 
     #def internas
 
-    def _validar_cantidad(self, cantidad):
+    def _validar_cantidad(self, cantidad,minimo=0):
         
-        if cantidad <= 0:
-            raise ValueError("error: cantidad invalida")
+        if cantidad < minimo:
+            raise ValidationError("error: cantidad invalida")
         
     def _validar_id(self, id_entidad):
 
         if id_entidad <= 0:
-            raise ValueError("error: id invalido")
+            raise ValidationError("error: id invalido")
     
     def _verificar_producto(self, producto_id):
         
         if self.producto_repository.buscar_por_id(producto_id) is None:
-            raise ValueError("error: producto no encontrado")
+            raise NotFoundError("error: producto no encontrado")
 
     def _verificar_lote_afectado(self, resultado):
 
         if not resultado:
-            raise ValueError("error: el lote no existe")
+            raise NotFoundError("error: el lote no existe")
     
-    def crear_lote(self,lote):
+    def crear_lote(self, lote):
 
-        if lote.cantidad <= 0:
-            raise ValueError("error: cantidad invalida")
+        self._validar_cantidad(lote.cantidad, minimo=1)
 
         if lote.vencimiento < date.today():
-            raise ValueError("error: el lote esta vencido") 
+            raise ValidationError("El lote está vencido")
 
         with self.uow:
 
             self._verificar_producto(lote.producto_id)
 
-            lote = self.lote_repository.crear_lote(lote)
+            lote_id = self.lote_repository.crear_lote(lote)
 
-        return lote 
+        return lote_id
 
     def consultar_lotes(self, producto_id):
 
@@ -96,7 +97,7 @@ class LoteService:
     def consultar_proximos_vencimientos(self, dias=30):
 
         if dias < 0:
-            raise ValueError("error: dias invalido")
+            raise ValidationError("error: dias invalido")
 
         with self.uow:
 
