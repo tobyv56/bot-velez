@@ -1,6 +1,8 @@
 from datetime import date
 from models.lote import Lote
 
+from exceptions import NotFoundError, ValidationError, ConflictError
+
 class ProductoService:
 
     def __init__(self,producto_repository,lote_repository,uow):
@@ -11,16 +13,16 @@ class ProductoService:
     def _crear_producto(self,producto):
 
         if producto.precio < 0:
-            raise ValueError("error: precio negativo")
+            raise ValidationError("error: precio negativo")
 
         if not producto.nombre or not producto.nombre.strip():
-            raise ValueError("error: nombre de producto invalido")
+            raise ValidationError("error: nombre de producto invalido")
 
         if not producto.codigo or not producto.codigo.strip():
-            raise ValueError("error: codigo de barra invalido")
+            raise ValidationError("error: codigo de barra invalido")
 
         if self.producto_repository.buscar_por_codigo(producto.codigo):
-            raise ValueError("error: producto existente")
+            raise ConflictError("error: producto existente")
 
         return self.producto_repository.crear_producto(producto)
 
@@ -32,7 +34,7 @@ class ProductoService:
     def actualizar_precio(self, producto_id, precio):
 
         if precio < 0:
-            raise ValueError("Precio negativo")
+            raise ValidationError("Precio negativo")
        
         with self.uow:
             
@@ -41,7 +43,7 @@ class ProductoService:
             )
 
             if not actualizado:
-                raise ValueError("Producto no encontrado")
+                raise NotFoundError("Producto no encontrado")
 
         return actualizado
 
@@ -49,43 +51,43 @@ class ProductoService:
 
         with self.uow:
             if self.lote_repository.consultar_lote(producto_id):
-                        raise ValueError("error: el producto tiene un lote asociado")
+                        raise ConflictError("error: el producto tiene un lote asociado")
             
             eliminado =  self.producto_repository.eliminar_producto(producto_id)
         
-        if not eliminado:
-            raise ValueError("error: el producto no existe")
+            if not eliminado:
+                raise NotFoundError("error: el producto no existe")
 
         return eliminado
         
     def buscar_por_codigo(self, codigo):
 
         if not codigo or not codigo.strip():
-            raise ValueError("error: codigo invalido")
+            raise ValidationError("error: codigo invalido")
 
         buscado = self.producto_repository.buscar_por_codigo(codigo)
 
         if not buscado:
-            raise ValueError("error: producto no encontrado")
+            raise NotFoundError("error: producto no encontrado")
 
         return buscado
 
     def buscar_por_id(self, producto_id):
         
         if producto_id <= 0:
-            raise ValueError("error: id invalido")
+            raise ValidationError("error: id invalido")
 
         buscado = self.producto_repository.buscar_por_id(producto_id)
 
         if buscado is None:
-            raise ValueError("error: producto no encontrado")
+            raise NotFoundError("error: producto no encontrado")
 
         return buscado
 
     def buscar_por_nombre(self, nombre, limite=50, offset=0):
 
         if not nombre or not nombre.strip():
-            raise ValueError("error: nombre del producto invalido")
+            raise ValidationError("error: nombre del producto invalido")
 
         self._validar_paginacion(limite,offset)
 
@@ -100,18 +102,18 @@ class ProductoService:
     def _validar_paginacion(self, limite, offset): #_ indica que solo se usa internamente de la clase 
 
         if limite < 1 or limite > 100:
-            raise ValueError("error: limite invalido")
+            raise ValidationError("error: limite invalido")
 
         if offset < 0:
-            raise ValueError("error: offset invalido")
+            raise ValidationError("error: offset invalido")
 
     def registrar_producto_con_lote(self, producto, cantidad, vencimiento):
 
         if cantidad <= 0:
-            raise ValueError("error: cantidad de producto invalida") 
+            raise ValidationError("error: cantidad de producto invalida") 
 
         if vencimiento < date.today():
-            raise ValueError("error: el lote esta vencido")
+            raise ValidationError("error: el lote esta vencido")
 
         with self.uow:
 

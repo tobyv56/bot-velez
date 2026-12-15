@@ -8,7 +8,6 @@ class LoteRepository:
         self.cursor.execute(
                     """
                     INSERT INTO lote (
-                        id
                         producto_id,
                         cantidad,
                         vencimiento
@@ -73,7 +72,7 @@ class LoteRepository:
 
         self.cursor.execute(
             """
-            SELECT COALESCE(SUM(cantidad), 0) AS stock_total AS stock_total FROM lote
+            SELECT COALESCE(SUM(cantidad), 0) AS stock_total FROM lote
             WHERE producto_id = %s
             """,
             (producto_id,)

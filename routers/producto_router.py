@@ -5,6 +5,7 @@ from service.productoService import ProductoService
 from schemas.producto_schema import ProductoSalida
 from schemas.producto_schema import ProductoEntrada
 from schemas.producto_schema import ProductoConLoteEntrada
+from schemas.producto_schema import PrecioEntrada
 
 from models.producto import Producto
 
@@ -58,5 +59,40 @@ def crear_producto(
     
     return {"id": id_producto}
 
+@router.post("/con-lote", status_code=201)
+def crear_producto_con_lote(
+    datos: ProductoConLoteEntrada,
+    service: ProductoService = Depends(get_producto_service)
+):
 
-    
+    producto = Producto(
+        nombre=datos.productoEntrada.nombre,
+        precio=datos.productoEntrada.precio,
+        marca=datos.productoEntrada.marca,
+        codigo=datos.productoEntrada.codigo
+    )
+
+    id_producto = service.registrar_producto_con_lote(
+        producto,
+        datos.cantidad,
+        datos.vencimiento
+    )
+
+    return {"id": id_producto}
+
+@router.patch("/{producto_id}/precio", status_code=200)
+def actualizar_precio(
+    producto_id : int,
+    datos : PrecioEntrada,
+    service: ProductoService = Depends(get_producto_service)
+):
+
+  return service.actualizar_precio(producto_id,datos.precio)
+
+@router.delete("/{producto_id}", status_code=200)
+def eliminar_producto(
+    producto_id : int,
+    service: ProductoService = Depends(get_producto_service)
+):
+
+    return service.eliminar_producto(producto_id)

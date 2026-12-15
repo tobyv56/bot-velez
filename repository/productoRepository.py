@@ -8,7 +8,7 @@ class ProductoRepository:
         self.cursor.execute(
             """
             INSERT INTO producto (
-                nombre,
+                nombre_producto,
                 precio,
                 marca,
                 codigo
@@ -30,9 +30,9 @@ class ProductoRepository:
 
         self.cursor.execute(
             """
-            SELECT id, nombre, precio, marca, codigo
+            SELECT id, nombre_producto, precio, marca, codigo
             FROM producto
-            ORDER BY nombre ASC, id ASC
+            ORDER BY nombre_producto ASC, id ASC
             LIMIT %s OFFSET %s
             """,
             (limite, offset)
@@ -46,13 +46,13 @@ class ProductoRepository:
                     """
                     SELECT
                         id,
-                        nombre,
+                        nombre_producto,
                         precio,
                         marca,
                         codigo
                     FROM producto
                     WHERE codigo = %s
-                    """,(codigo)
+                    """,(codigo,)
         )
 
         return self.cursor.fetchone()
@@ -63,13 +63,13 @@ class ProductoRepository:
             """
             SELECT
                 id,
-                nombre,
+                nombre_producto,
                 precio,
                 marca,
                 codigo
             FROM producto
-            WHERE nombre ILIKE %s
-            ORDER BY nombre ASC, id ASC
+            WHERE nombre_producto ILIKE %s
+            ORDER BY nombre_producto ASC, id ASC
             LIMIT %s OFFSET %s
             """,
             (f"%{nombreProducto}%", limite, offset)
@@ -82,14 +82,14 @@ class ProductoRepository:
             """
             SELECT
                 id,
-                nombre,
+                nombre_producto AS nombre, 
                 precio,
                 marca,
                 codigo
             FROM producto
             WHERE id = %s
             """,
-            (id,)
+            (id,) #el renombre sirve asi respeta el schema
         )
 
         return self.cursor.fetchone()
