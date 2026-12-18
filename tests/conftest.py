@@ -5,7 +5,7 @@ from service.productoService import ProductoService
 from service.loteService import LoteService
 
 
-@pytest.fixture
+@pytest.fixture #indica que es para una dependencia
 def dependencias():
     productoR = Mock()
     loteR = Mock()
@@ -14,14 +14,14 @@ def dependencias():
     return productoR, loteR, uow
 
 
-@pytest.fixture
+@pytest.fixture #indica que es para una dependencia
 def producto_service(dependencias):
     productoR, loteR, uow = dependencias
 
     return ProductoService(productoR, loteR, uow)
 
 
-@pytest.fixture
+@pytest.fixture #indica que es para una dependencia
 def lote_service(dependencias):
     productoR, loteR, uow = dependencias
 
