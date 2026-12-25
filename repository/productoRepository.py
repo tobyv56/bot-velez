@@ -107,6 +107,7 @@ class ProductoRepository:
         return self.cursor.rowcount > 0  #verifica si afecto al menos una fila en la bdd
 
     def eliminar_producto(self, id_producto):
+        
         self.cursor.execute(
             """
             DELETE FROM producto
